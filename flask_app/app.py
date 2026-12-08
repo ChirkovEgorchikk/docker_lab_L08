@@ -1,14 +1,43 @@
-import time
+import os
+import socket
 import redis
-from flask import Flask
+from flask import Flask, make_response
 
 app = Flask(__name__)
-cache = redis.Redis(host='redis', port=6379)
+
+cache = redis.Redis(
+    host=os.getenv("REDIS_HOST", "redis"),
+    port=6379
+)
 
 def get_hit_count():
-    return cache.incr('hits')
+    return int(cache.get("hits") or 0)
 
-@app.route('/')
+def incr_hit_count():
+    return cache.incr("hits")
+
+@app.route("/")
 def hello():
-    count = get_hit_count()
-    return 'Hello World! I have been seen {} times.\n'.format(count)
+    count = incr_hit_count()
+
+    return (
+        f"Hello World! I have been seen {count} times. "
+        f"My name is: {socket.gethostname()}\n"
+    )
+
+@app.route("/metrics")
+def metrics():
+    metrics_text = (
+        "# HELP view_count Flask-Redis-App visit counter\n"
+        "# TYPE view_count counter\n"
+        f'view_count{{service="Flask-Redis-App"}} {get_hit_count()}\n'
+    )
+
+    response = make_response(metrics_text, 200)
+    response.headers["Content-Type"] = "text/plain; version=0.0.4"
+    return response
+
+@app.route("/health")
+def health():
+    cache.ping()
+    return "OK\n", 200

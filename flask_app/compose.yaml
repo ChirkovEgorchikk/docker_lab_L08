@@ -1,7 +1,36 @@
 services:
   web:
     build: .
+    container_name: lab08-flask
     ports:
       - "8000:5000"
+    environment:
+      REDIS_HOST: redis
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - lab08_network
+
   redis:
-    image: "redis:alpine"
+    image: redis:7-alpine
+    container_name: lab08-redis
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - lab08_network
+
+volumes:
+  redis_data:
+
+networks:
+  lab08_network:
+    external: true

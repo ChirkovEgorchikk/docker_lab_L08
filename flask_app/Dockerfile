@@ -1,11 +1,17 @@
-# syntax=docker/dockerfile:1
-FROM python:3.10-alpine
+FROM python:3.12-slim
+
 WORKDIR /code
+
 ENV FLASK_APP=app.py
 ENV FLASK_RUN_HOST=0.0.0.0
-RUN apk add --no-cache gcc musl-dev linux-headers
+ENV PYTHONUNBUFFERED=1
+
 COPY requirements.txt .
-RUN pip install -r requirements.txt
-EXPOSE 5000
+
+RUN pip install --no-cache-dir -r requirements.txt
+
 COPY app.py .
-CMD ["flask", "run", "--debug"]
+
+EXPOSE 5000
+
+CMD ["flask", "run", "--host=0.0.0.0", "--port=5000"]

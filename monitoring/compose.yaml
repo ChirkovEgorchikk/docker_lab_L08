@@ -1,31 +1,67 @@
 services:
   prometheus:
-    image: prom/prometheus:latest
+    image: prom/prometheus
+    container_name: prometheus
+
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+
     ports:
       - "9090:9090"
+
     volumes:
-      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prom_data:/prometheus
+
+    restart: unless-stopped
+
     networks:
-      - monitoring
+      - lab08_network
 
   grafana:
-    image: grafana/grafana:latest
+    image: grafana/grafana
+    container_name: grafana
+
     ports:
       - "3000:3000"
-    environment:
-      - GF_SECURITY_ADMIN_PASSWORD=admin
-    networks:
-      - monitoring
 
-  blackbox-exporter:
-    image: prom/blackbox-exporter:latest
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+
+    volumes:
+      - ./grafana/datasource.yml:/etc/grafana/provisioning/datasources/datasource.yml:ro
+      - grafana_data:/var/lib/grafana
+
+    depends_on:
+      - prometheus
+
+    restart: unless-stopped
+
+    networks:
+      - lab08_network
+
+  blackbox:
+    image: prom/blackbox-exporter
+    container_name: blackbox
+
+    command:
+      - "--config.file=/etc/blackbox_exporter/config.yml"
+
     ports:
       - "9115:9115"
+
     volumes:
-      - ./blackbox.yml:/etc/blackbox_exporter/config.yml
+      - ./blackbox.yml:/etc/blackbox_exporter/config.yml:ro
+
+    restart: unless-stopped
+
     networks:
-      - monitoring
+      - lab08_network
+
+volumes:
+  prom_data:
+  grafana_data:
 
 networks:
-  monitoring:
-    driver: bridge
+  lab08_network:
+    external: true
