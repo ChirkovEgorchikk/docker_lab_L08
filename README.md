@@ -8,18 +8,6 @@
 
 Изучить принципы работы Docker Compose, развернуть веб-приложение Flask + Redis со счётчиком посещений и настроить мониторинг доступности сервисов с использованием Prometheus, Grafana и Blackbox Exporter.
 
-## Используемые технологии
-
-- Ubuntu
-- VirtualBox
-- Docker
-- Docker Compose V2
-- Python
-- Flask
-- Redis
-- Prometheus
-- Grafana
-- Blackbox Exporter
 
 ## 1. Архитектура проекта
 
@@ -85,10 +73,8 @@ curl http://localhost:8000/
 При повторном обращении к приложению значение счётчика увеличивается.
 
 Адрес веб-приложения: http://localhost:8000
+<img width="1308" height="425" alt="Снимок экрана 2026-12-09 012519" src="https://github.com/user-attachments/assets/c4042392-6564-45d6-abd8-94d1e48a7056" />
 
-### Результат работы Flask + Redis
-
-![Работа веб-приложения Flask](screenshots/02-flask-counter.png)
 
 ## 4. Развёртывание системы мониторинга
 
@@ -120,7 +106,8 @@ docker ps
 
 ### Результат запуска контейнеров
 
-![Запущенные контейнеры Docker](screenshots/01-docker-ps.png)
+<img width="1248" height="334" alt="Снимок экрана 2026-12-09 022211" src="https://github.com/user-attachments/assets/30fbaf40-e165-4390-855b-aa597bb0b732" />
+
 
 ## 5. Настройка Prometheus
 
@@ -132,15 +119,15 @@ http://localhost:9090
 
 ### Веб-интерфейс Prometheus
 
-![Интерфейс Prometheus](screenshots/03-prometheus.png)
-
 Для проверки состояния источников метрик используется раздел Status → Targets.
 
 Адрес страницы: http://localhost:9090/targets
 
 ### Проверка источников метрик
 
-![Источники метрик Prometheus](screenshots/04-prometheus-targets.png)
+<img width="1255" height="897" alt="Снимок экрана 2026-12-09 022454" src="https://github.com/user-attachments/assets/40ebee20-da32-4a90-ae59-ad46378722fb" />
+<img width="1237" height="497" alt="Снимок экрана 2026-12-09 022510" src="https://github.com/user-attachments/assets/c28ecf01-52d1-4b6c-ba40-a8895f3963c4" />
+
 
 ## 6. Настройка Blackbox Exporter
 
@@ -168,7 +155,8 @@ curl -s "http://localhost:9115/probe?target=http://web:5000/&module=http_2xx" | 
 
 ### Результаты проверки Blackbox Exporter
 
-![Результаты HTTP-проверки](screenshots/05-blackbox-probe.png)
+<img width="1253" height="932" alt="Снимок экрана 2026-12-09 030959" src="https://github.com/user-attachments/assets/8a0be2bd-7a6f-4fb0-a511-c893e3d79261" />
+
 
 ## 7. Настройка Grafana
 
@@ -186,7 +174,8 @@ http://prometheus:9090
 
 ### Подключение источника данных
 
-![Подключение Prometheus к Grafana](screenshots/06-grafana-datasource.png)
+<img width="1261" height="141" alt="Снимок экрана 2026-12-09 022958" src="https://github.com/user-attachments/assets/c9c5e605-24ac-4e17-a61f-6f78536377cd" />
+
 
 Для отображения результатов мониторинга используется дашборд Blackbox Exporter (HTTP prober) с идентификатором 13659.
 
@@ -194,7 +183,8 @@ http://prometheus:9090
 
 ### Результаты мониторинга в Grafana
 
-![Дашборд Blackbox Exporter](screenshots/07-grafana-dashboard.png)
+<img width="1271" height="981" alt="Снимок экрана 2026-12-09 025116" src="https://github.com/user-attachments/assets/c0966024-57dd-49ef-87a5-b29cc9ac16e8" />
+
 
 ## 8. Адреса сервисов
 
@@ -229,5 +219,3 @@ docker compose -f monitoring/compose.yaml up -d
 Развёрнуто веб-приложение Flask + Redis со счётчиком посещений. Настроена система мониторинга на основе Prometheus, Grafana и Blackbox Exporter.
 
 Получены метрики доступности HTTP-сервисов и выполнена их визуализация в Grafana.
-
-Исходный код приложения, конфигурационные файлы и скриншоты результатов представлены в данном репозитории.
